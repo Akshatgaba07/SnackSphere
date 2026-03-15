@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SnackSphere - Food Delivery App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- fonts & icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="style (1).css">
+    <!-- React and Babel for JSX support -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+
+    <!-- LOGIN CONTAINER -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>� SnackSphere</h1>
+                <p>Your Favorite Food, Anytime, Anywhere</p>
+            </div>
+
+            <!-- Check your form tag looks exactly like this -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="email">Email / Student ID</label>
+                    <input type="text" id="email" placeholder="Enter your email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+
+            <!-- REPLACE this -->
+            <div class="login-footer">
+                <p>Demo Credentials:</p>
+                <p style="font-size: 12px; color: #999;">Email: user@bennett.edu</p>
+                <p style="font-size: 12px; color: #999;">Password: password123</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT (Hidden until login) -->
+    <div id="mainContent" class="main-content">
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-top">
+                <div class="header-info">
+                    <h1>🍕 SnackSphere</h1>
+                    <p>Your Food Hub</p>
+                </div>
+                <div class="header-actions">
+                    <button class="logout-btn" onclick="logout()"><span class="material-icons">logout</span></button>
+                </div>
+            </div>
+
+            <!-- Search bar container -->
+            <div class="search-bar">
+                <span class="material-icons search-icon">search</span>
+                <input type="text" id="searchInput" placeholder="Search for Pasta...">
+            </div>
+        </header>
+        <!-- Dark Mode Toggle -->
+        <div class="dark-toggle-container">
+            <span>🌙</span>
+            <label class="dark-switch">
+                <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode()">
+                <span class="dark-slider"></span>
+            </label>
+        </div>
+
+        <!-- Only Food Section -->
+        <div class="categories">
+            <div class="card active">Food</div>
+            <button class="cart-icon-btn">
+                🛒 <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </div>
+        </header>
+
+        <!-- Food Categories Section -->
+        <section class="food-categories">
+            <div class="food-grid">
+                <div class="food-item" data-category="burger" onclick="filterOutlets('burger')">
+                    <img src="data:image/jpeg;base64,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jUzUy1jy0tMRNiDbloZ0uvT6PUkpNrRltJaHcL0i0IAgCAIAgCAIAgCAIAgCAIAgKLivB3F7qtINzObBaTEmIkGNfX4ry8XgpScpU7aqzW3jcqlTu7o4zD8Ce+p3ZDg8AkgiDA5bLwaeDq5nBfNyKI0+1Y6HG8JaylSdkh0nNvJNxPWBot9XCKlQh2bPZ/7702PYwDy3j4mmcBTkkgmWwB8NOv5rCqUVJvmaadBQqOpHds13U/CW2gnX9/uy7K0lYunQp1GnNGpUwmU5tffZcUbF8MqVkrGFapAsu2sTSuaL6+uqkoIma7qrv+dv3ZdUCWhAapuL2/Z0Usp3Q8GIK5kQJWYkgLipI49SdmNPNTyFbSI3Yp3NMh3QDEE7ruWwsYurGP3+K7lFjDMIhTitSEkZ0uGPxFOqGNzZKZeRzggQOsSfYq1UpT1jw1PPxzSp25s97KcPNTE0WeQBwNrWZ4jfXRsKvDwcq8V4+R4uW8j7OAvpC49QBAEAQBAEAQBAEAQBAEAQBAEAQENTDNc5riPE2YPQiCPRVunFyUuK92FuJBxejnpkcoPw/RUY2m50nbhqXYeeWaZzlamD6r5+S5HqRk0RGltb4LmQ7mIcRREc/dScDsZldXpTsdOX3KLiXKRo16PpbquE1I1DQMxCmiTkkYmiOvx/NSsRzELcP0MaruUln0J24fn++nshHNyI3sNwpJHLkRBUrI7cNPTZcsHLQ2KV9QjiQcrAsabBFCwczu/k+wQbSfU3e+J/utEf5i74dF62Bj2XLn+DysbO80uX5OrhbjEeoAgCAIAgCAIAgCAIAgCAIAgCAIAgPCgI3scdHR7KLTBT4jgLiSW1Q2+mW33rBPo+Ld07GuOKaVmrmq/s/W2qsPTKR+KqfR0v+vQsWMj/AMkNXgGI27s9c5H+lRfR0+ZJYuHI139ncUdqf/k/2p/H1OaJLGU+TIHdmMVyZ9f9Fz+Oqc0dWNp8mRP7LYo/RZ9f9EXR9Tmjvx1Pkw7stij9Fn1/0XXgKnCwWNp9543sniv4af1/0XfgKnNB42HeZf8ASeJ/hp/X/RcfR9Tmh8dDvMf+j8Te1Mfz/wC1S/j58znx0OTPB2KxJ3pD+Y/kpLAT5nHjo8jM9hsQf7akPZxUvgHzI/Grket7A1t8Sz2Y781L4HvOPHdxPT+T68uxTvQUwPxViwcVxK3jJPgX+D4I6mAPnFUgaCYA9ALBaYwyqxllK7uWdOhH0nH1KmRJQEB6gCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgCAIAgP/2Q=="
+                        alt="Burger" class="food-icon">
+                    <span class="food-name">Burger</span>
+                </div>
+                <div class="food-item" data-category="pizza" onclick="filterOutlets('pizza')">
+                    <img src="https://t3.ftcdn.net/jpg/03/07/65/18/360_F_307651812_yiydVwvUeeZlTCuUs4E2aqsUMUlwIo86.jpg"
+                        alt="Pizza" class="food-icon">
+                    <span class="food-name">Pizza</span>
+                </div>
+                <div class="food-item" data-category="chinese" onclick="filterOutlets('chinese')">
+                    <img src="https://images.unsplash.com/photo-1563245372-f21724e3856d?w=200&h=200&fit=crop"
+                        alt="Chinese" class="food-icon">
+                    <span class="food-name">Chinese</span>
+                </div>
+                <div class="food-item" data-category="sandwich" onclick="filterOutlets('sandwich')">
+                    <img src="https://images.unsplash.com/photo-1539252554453-80ab65ce3586?w=200&h=200&fit=crop"
+                        alt="Sandwich" class="food-icon">
+                    <span class="food-name">Sandwich</span>
+                </div>
+                <div class="food-item" data-category="momos" onclick="filterOutlets('momos')">
+                    <img src="https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?w=200&h=200&fit=crop"
+                        alt="Momos" class="food-icon">
+                    <span class="food-name">Momos</span>
+                </div>
+                <div class="food-item" data-category="tandoori" onclick="filterOutlets('tandoori')">
+                    <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=200&h=200&fit=crop"
+                        alt="Tandoori" class="food-icon">
+                    <span class="food-name">Tandoori</span>
+                </div>
+                <div class="food-item" data-category="maggi" onclick="filterOutlets('maggi')">
+                    <img src="https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=200&h=200&fit=crop"
+                        alt="Maggi" class="food-icon">
+                    <span class="food-name">Maggi</span>
+                </div>
+                <div class="food-item" data-category="paranthas" onclick="filterOutlets('paranthas')">
+                    <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=200&h=200&fit=crop"
+                        alt="Paranthas" class="food-icon">
+                    <span class="food-name">Paranthas</span>
+                </div>
+                <div class="food-item" data-category="south-indian" onclick="filterOutlets('south-indian')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTinCKGPNr2g5zx4Qet43b2n3rGXhO-_ppJww&s"
+                        alt="South Indian" class="food-icon">
+                    <span class="food-name">South Indian</span>
+                </div>
+                <div class="food-item" data-category="beverages" onclick="filterOutlets('beverages')">
+                    <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=200&h=200&fit=crop"
+                        alt="Beverages" class="food-icon">
+                    <span class="food-name">Beverages</span>
+                </div>
+                <div class="food-item" data-category="fries" onclick="filterOutlets('fries')">
+                    <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=200&h=200&fit=crop"
+                        alt="Fries" class="food-icon">
+                    <span class="food-name">Fries</span>
+                </div>
+                <div class="food-item" data-category="desserts" onclick="filterOutlets('desserts')">
+                    <img src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=200&h=200&fit=crop"
+                        alt="Desserts" class="food-icon">
+                    <span class="food-name">Desserts</span>
+                </div>
+                <div class="food-item" data-category="rolls" onclick="filterOutlets('rolls')">
+                    <img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=200&h=200&fit=crop"
+                        alt="Rolls" class="food-icon">
+                    <span class="food-name">Rolls</span>
+                </div>
+                <div class="food-item active" data-category="all" onclick="filterOutlets('all')">
+                    <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&h=200&fit=crop"
+                        alt="All" class="food-icon">
+                    <span class="food-name">All</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Outlet Section -->
+        <section class="trending">
+            <h3>Campus Outlets</h3>
+            <!-- JS will dynamically insert 8 square boxes here -->
+        </section>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-item="Explore"><span class="material-icons">explore</span><br>Explore
+            </div>
+            <div class="nav-item" data-item="Orders"><span class="material-icons">receipt_long</span><br>Orders
+            </div>
+            <div class="nav-item" data-item="uMoney"><span
+                    class="material-icons">account_balance_wallet</span><br>uMoney</div>
+            <div class="nav-item" data-item="Profile"><span class="material-icons">person</span><br>Profile
+            </div>
+        </nav>
+
+        <!-- ================= HOUSE OF CHOW MENU (ADDED) ================= -->
+
+        <section id="houseOfChowMenu" class="outlet-menu" style="display:none; padding:20px;">
+            <button onclick="closeHouseOfChow()" class="back-btn">⬅ Back</button>
+
+            <h2>House of Chow - Full Menu</h2>
+            <!-- Veg / NonVeg Toggle -->
+            <div class="filter-toggle">
+                <label class="switch veg">
+                    <span class="label-icon veg-icon"></span>
+                    <input type="checkbox" class="veg-toggle" onchange="updateFilter()">
+                    <span class="slider"></span>
+                </label>
+                <label class="switch nonveg">
+                    <span class="label-icon nonveg-icon"></span>
+                    <input type="checkbox" class="nonveg-toggle" onchange="updateFilter()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="menu-container">
+
+                <!-- RICE -->
+                <h3 class="menu-title">RICE</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Fried Rice</h4>
+                    <p class="price">₹90</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Fried Rice</h4>
+                    <p class="price">₹150</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paneer Fried Rice</h4>
+                    <p class="price">₹140</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Egg Fried Rice</h4>
+                    <p class="price">₹100</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chilli Garlic Fried Rice</h4>
+                    <p class="price">₹140</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- NOODLES -->
+                <h3 class="menu-title">NOODLES</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Hakka Noodles</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Hakka Noodles</h4>
+                    <p class="price">₹200</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Chowmein</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Chowmein</h4>
+                    <p class="price">₹200</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Singapore Noodles</h4>
+                    <p class="price">₹140</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Singapore Noodles</h4>
+                    <p class="price">₹230</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- MOMOS -->
+                <h3 class="menu-title">MOMOS (8 Pcs)</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Steam Momos</h4>
+                    <p class="price">₹95</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Kurkure Momos</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Steam Momos</h4>
+                    <p class="price">₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Kurkure Momos</h4>
+                    <p class="price">₹160</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- VEG APPETIZERS -->
+                <h3 class="menu-title">VEG APPETIZERS</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Crispy Chilli Potato</h4>
+                    <p class="price">₹100</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Spring Roll</h4>
+                    <p class="price">₹115</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chilli Paneer</h4>
+                    <p class="price">₹150</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Crispy Corn</h4>
+                    <p class="price">₹105</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Salted Fries</h4>
+                    <p class="price">₹74</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Cheese Fries</h4>
+                    <p class="price">₹158</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- NON VEG APPETIZERS -->
+                <h3 class="menu-title">NON VEG APPETIZERS</h3>
+
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Drumsticks</h4>
+                    <p class="price">₹210</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Spring Roll</h4>
+                    <p class="price">₹157</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chilli Chicken</h4>
+                    <p class="price">₹210</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Shawarma</h4>
+                    <p class="price">₹157</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- WRAPS -->
+                <h3 class="menu-title">WRAPS</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veggie Wrap</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paneer Wrap</h4>
+                    <p class="price">₹90</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chilli Paneer Wrap</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chicken Kebab Wrap</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <div class="food-type"></div>
+                    <h4>Chilli Chicken Wrap</h4>
+                    <p class="price">₹140</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- SHAKES -->
+                <h3 class="menu-title">SHAKES</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Vanilla</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chocolate</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Strawberry</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Oreo Shake</h4>
+                    <p class="price">₹147</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>KitKat Shake</h4>
+                    <p class="price">₹135</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Peanut Butter Shake</h4>
+                    <p class="price">₹147</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Nutella Crunch</h4>
+                    <p class="price">₹168</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- COOLERS -->
+                <h3 class="menu-title">COOLERS & MOJITO</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Blue Lagoon</h4>
+                    <p class="price">₹63</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Fresh Lime Soda</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Peach Mojito</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Green Apple Mojito</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Watermelon Mojito</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- DESSERTS -->
+                <h3 class="menu-title">DESSERTS</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Vanilla Ice Cream</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chocolate Ice Cream</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Hot Chocolate Fudge</h4>
+                    <p class="price">₹130</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Brownie Sundae</h4>
+                    <p class="price">₹150</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Cold Coffee</h4>
+                    <p class="price">₹90</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =============================================================== -->
+        </section> <!-- House of Chow ends -->
+
+        <section id="southernStoriesMenu" class="outlet-menu" style="display:none; padding:20px;">
+            <button onclick="closeSouthernStories()" class="back-btn">⬅ Back</button>
+            <h2>Southern Stories - Full Menu</h2>
+            <!-- Veg/NonVeg filter toggle (shared style) -->
+            <div class="filter-toggle">
+                <label class="switch veg">
+                    <span class="label-icon veg-icon"></span>
+                    <input type="checkbox" class="veg-toggle" onchange="updateFilter()">
+                    <span class="slider"></span>
+                </label>
+                <label class="switch nonveg">
+                    <span class="label-icon nonveg-icon"></span>
+                    <input type="checkbox" class="nonveg-toggle" onchange="updateFilter()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="menu-container">
+
+
+                <!-- DOSAS -->
+                <h3 class="menu-title">🥞 DOSAS</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Plain Dosa</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Masala Dosa</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Rawa Dosa</h4>
+                    <p class="price">₹90</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Rawa Onion / Masala Dosa</h4>
+                    <p class="price">₹100</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Podi Butter Masala Dosa</h4>
+                    <p class="price">₹100</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Rawa Onion Masala Dosa</h4>
+                    <p class="price">₹110</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Mysore Masala Dosa</h4>
+                    <p class="price">₹110</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Ghee Roast Masala Dosa</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Cheese Dosa / Paneer Dosa</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Cheese Masala Dosa</h4>
+                    <p class="price">₹130</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Rawa Paneer Dosa</h4>
+                    <p class="price">₹140</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paper Masala Dosa</h4>
+                    <p class="price">₹150</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- UTTAPAM -->
+                <h3 class="menu-title">🥘 UTTAPAM</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Onion Uttapam</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Tomato Onion Uttapam</h4>
+                    <p class="price">₹90</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Veg Uttapam</h4>
+                    <p class="price">₹100</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paneer Uttapam</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Mixed Uttapam</h4>
+                    <p class="price">₹130</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- PARATHA / BREADS -->
+                <h3 class="menu-title">🫓 PARATHA / BREADS</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Aloo Payaaz Paratha (1pc)</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Aloo Payaaz Paratha (2pcs)</h4>
+                    <p class="price">₹110</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Mixed Veg Paratha (1pc)</h4>
+                    <p class="price">₹65</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Mixed Veg Paratha (2pcs)</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Gobhi Paratha (1pc)</h4>
+                    <p class="price">₹65</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Gobhi Paratha (2pcs)</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paneer Paratha (1pc)</h4>
+                    <p class="price">₹75</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paneer Paratha (2pcs)</h4>
+                    <p class="price">₹140</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Paratha with Paneer Korma</h4>
+                    <p class="price">₹130</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- SIDES -->
+                <h3 class="menu-title">🍛 SIDES / SNACKS</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Idli Sambhar</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Vada Sambhar</h4>
+                    <p class="price">₹75</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Idli / Vada Combo</h4>
+                    <p class="price">₹75</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Pav Bhaji</h4>
+                    <p class="price">₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Channa Kulcha</h4>
+                    <p class="price">₹100</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Rajma Rice Bowl</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chole Rice Bowl</h4>
+                    <p class="price">₹120</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Chole Bhatura</h4>
+                    <p class="price">₹130</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- BEVERAGES -->
+                <h3 class="menu-title">☕ BEVERAGES</h3>
+
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Filter Coffee</h4>
+                    <p class="price">₹40</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Classic Cold Coffee</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Hazelnut / Irish / Caramel Cold Coffee</h4>
+                    <p class="price">₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>KitKat / Oreo Coffee Shake</h4>
+                    <p class="price">₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Lassi</h4>
+                    <p class="price">₹65</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Curd / Aerated Drinks / Yogurt</h4>
+                    <p class="price">MRP</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <div class="food-type"></div>
+                    <h4>Softy Cone</h4>
+                    <p class="price">₹30</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+            </div>
+        </section>
+        <!-- MAGGI HOTSPOT MENU -->
+        <section id="maggiHotspotMenu" class="outlet-menu" style="display:none;">
+
+            <button onclick="closeMaggiHotspot()" class="back-btn">
+                ← Back
+            </button>
+            <h2>Maggi Hotspot - Full Menu</h2>
+            <!-- Veg/NonVeg filter toggle -->
+            <div class="filter-toggle">
+                <label class="switch veg">
+                    <span class="label-icon veg-icon"></span>
+                    <input type="checkbox" class="veg-toggle" onchange="updateFilter()">
+                    <span class="slider"></span>
+                </label>
+                <label class="switch nonveg">
+                    <span class="label-icon nonveg-icon"></span>
+                    <input type="checkbox" class="nonveg-toggle" onchange="updateFilter()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="menu-container">
+
+                <!-- NOODLES / PASTA / RICE BOWLS -->
+                <h3 class="menu-title">🍜 NOODLES / PASTA / RICE BOWLS</h3>
+
+                <div class="menu-card veg">
+                    <h4>Double Maggi</h4>
+                    <p class="price">₹45</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Butter Maggi</h4>
+                    <p class="price">₹50</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Oregano Maggi</h4>
+                    <p class="price">₹50</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Rosemary Maggi</h4>
+                    <p class="price">₹50</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Corn Maggi</h4>
+                    <p class="price">₹50</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Atta Masala</h4>
+                    <p class="price">₹55</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Onion Capsicum</h4>
+                    <p class="price">₹55</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Peri Peri</h4>
+                    <p class="price">₹55</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Fusion Maggi</h4>
+                    <p class="price">₹55</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Oats Masala</h4>
+                    <p class="price">₹55</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Butter Double Masala</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Cheese Maggi</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Butter Garlic</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Schezwan</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Chilli Garlic</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Masala Penne with Tomato</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Tomato Pasta</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Cheese Macaroni</h4>
+                    <p class="price">₹60</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Onion Capsicum Butter Maggi</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Corn and Cheese</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Chilli Garlic Cheese</h4>
+                    <p class="price">₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Extra Cheese / Butter / Dry Masala / Vegetables</h4>
+                    <p class="price">₹15</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+
+                <!-- NESCAFE -->
+                <h3 class="menu-title">☕ NESCAFE</h3>
+
+                <div class="menu-card veg">
+                    <h4>Espresso</h4>
+                    <p class="price">₹20</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Cardamom Tea</h4>
+                    <p class="price">₹20</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Milk</h4>
+                    <p class="price">₹20</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Masala Tea</h4>
+                    <p class="price">₹20</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Cappuccino</h4>
+                    <p class="price">₹30</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Cafe Latte</h4>
+                    <p class="price">₹30</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Ginger & Honey Tea</h4>
+                    <p class="price">₹30</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Assam Tea</h4>
+                    <p class="price">₹30</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Darjeeling Tea</h4>
+                    <p class="price">₹30</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Cafe Mocha</h4>
+                    <p class="price">₹35</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Hot Chocolate</h4>
+                    <p class="price">₹35</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Irish / Caramel / Hazelnut Cappuccino</h4>
+                    <p class="price">₹40</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+
+                <!-- COLD BEVERAGES -->
+                <h3 class="menu-title">🥤 COLD BEVERAGES</h3>
+
+                <div class="menu-card veg">
+                    <h4>Lemon Ice Tea (Regular)</h4>
+                    <p class="price">₹40</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Lemon Ice Tea (Large)</h4>
+                    <p class="price">₹75</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Special Masala Lemon Ice Tea (Regular)</h4>
+                    <p class="price">₹45</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Special Masala Lemon Ice Tea (Large)</h4>
+                    <p class="price">₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Frappe (Regular)</h4>
+                    <p class="price">₹55</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>Frappe (Large)</h4>
+                    <p class="price">₹105</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <div class="menu-card veg">
+                    <h4>All Flavoured Frappe</h4>
+                    <p class="price">₹75</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+            </div>
+        </section>
+        <section id="snapEatsMenu" class="outlet-menu" style="display:none;">
+
+            <button class="back-btn" onclick="closeSnapEats()">← Back</button>
+
+            <div class="menu-container">
+
+                <h2>Snap Eats Menu</h2>
+
+                <div class="filter-toggle">
+                    <label class="switch veg">
+                        <span class="label-icon veg-icon"></span>
+                        <input type="checkbox" class="veg-toggle" onchange="updateFilter()">
+                        <span class="slider"></span>
+                    </label>
+                    <label class="switch nonveg">
+                        <span class="label-icon nonveg-icon"></span>
+                        <input type="checkbox" class="nonveg-toggle" onchange="updateFilter()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <!-- HOT BEVERAGES -->
+                <h3>☕ HOT BEVERAGES</h3>
+                <div class="menu-card veg">
+                    <h4>Cappuccino</h4>
+                    <p>₹49</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Hot Coffee</h4>
+                    <p>₹49</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Hot Chocolate</h4>
+                    <p>₹59</p>
+                </div>
+
+                <!-- CHAI NAGRI -->
+                <h3>☕ CHAI NAGRI</h3>
+                <div class="menu-card veg">
+                    <h4>Adrak Chai (Cup)</h4>
+                    <p>₹10</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Adrak Chai (Kulhad)</h4>
+                    <p>₹20</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Masala Chai (Cup)</h4>
+                    <p>₹10</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Masala Chai (Kulhad)</h4>
+                    <p>₹20</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- SANDWICHES -->
+                <h3>🥪 SANDWICHES</h3>
+                <div class="menu-card veg">
+                    <h4>Veg Sandwich</h4>
+                    <p>₹69</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Cheese Sandwich</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Tikka</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Tikka</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Seekh Kebab</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- BURGERS -->
+                <h3>🍔 BURGERS</h3>
+                <div class="menu-card veg">
+                    <h4>Veg Burger</h4>
+                    <p>₹59</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Cheese Burger</h4>
+                    <p>₹69</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Peppy Paneer Burger</h4>
+                    <p>₹109</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Egg & Mayo Burger</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Burger</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- DIL SE TANDOORI -->
+                <h3>🔥 DIL SE TANDOORI</h3>
+                <div class="menu-card veg">
+                    <h4>Malai Paneer Tikka (8 Pcs.)</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Malai Soya Chap (8 Pcs.)</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Tandoori Mushroom (8 Pcs.)</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Tikka (8 Pcs.)</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Seekh Kebab – Chicken (8 Pcs.)</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Seekh Kebab – Mutton (8 Pcs.)</h4>
+                    <p>₹349</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Tandoori Chicken Half (4 Pcs.)</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Tandoori Chicken Full (8 Pcs.)</h4>
+                    <p>₹349</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Lachha Parantha</h4>
+                    <p>₹59</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Garlic Naan</h4>
+                    <p>₹59</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Butter Naan</h4>
+                    <p>₹59</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Keema Naan</h4>
+                    <p>₹139</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Mutton Keema Naan</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Tangdi (4 Pcs.)</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- CRISPY SNACKS -->
+                <h3>🍟 CRISPY SNACKS</h3>
+                <div class="menu-card veg">
+                    <h4>Classic Salted Fries</h4>
+                    <p>₹80</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Peri Peri Fries</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Potato Wedges</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Sweet Corn</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Crispy Corn</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Crispy Chicken</h4>
+                    <p>₹159</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Macroni (Veg)</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Macroni (Chicken)</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Pasta (Veg)</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Pasta (Chicken)</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Honey Chilly Potato</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Veg Manchurian Dry</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Manchurian</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Chilly Paneer Dry</h4>
+                    <p>₹159</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chilly Chicken Dry</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Mushroom Chilly Dry</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- SOUPS -->
+                <h3>🍲 SOUPS</h3>
+                <div class="menu-card veg">
+                    <h4>Tomato Soup</h4>
+                    <p>₹79</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Vegetable Soup</h4>
+                    <p>₹79</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Manchow Soup</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Soup</h4>
+                    <p>₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+
+                <!-- Continue same structure for remaining categories -->
+                <h3>🥟 DIMSUMS & CIGAR SPRING ROLLS</h3>
+
+                <div class="menu-card veg">
+                    <h4>Veg Momos (8 Pcs.) Steamed</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Veg Momos (8 Pcs.) Fried</h4>
+                    <p>₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Momos (8 Pcs.) Steamed</h4>
+                    <p>₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Momos (8 Pcs.) Fried</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Momos (8 Pcs.) Steamed</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Momos (8 Pcs.) Fried</h4>
+                    <p>₹139</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Veg Cigar Rolls</h4>
+                    <p>₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Cigar Rolls</h4>
+                    <p>₹139</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <h3>🌮 STREET FLAVOURS</h3>
+
+                <div class="menu-card veg">
+                    <h4>Pao Bhaji</h4>
+                    <p>₹70</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Chole Bhature</h4>
+                    <p>₹89</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Bread Pakora</h4>
+                    <p>₹49</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Classic Bread Omelette</h4>
+                    <p>₹79</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Cheese Bread Omelette</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Bread Omelette</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Vada Pao</h4>
+                    <p>₹49</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Boiled Chicken</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Salad</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <h3>🥤 COLD BEVERAGES</h3>
+
+                <div class="menu-card veg">
+                    <h4>Cold Coffee</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Iced Americano</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Iced Cappuccino</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Coffee Frappe</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Mocha Frappe</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Hazel Frappe</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Oreo Frappe</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Fresh Lime Soda</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Green Apple Soda</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Green Iced Tea</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Masala Lemonade</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Mint Mojito</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Blue Lagoon</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Lim Banta</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Kala Khatta</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Guava Chilli</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Pineapple Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Strawberry Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Choco Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Rich Mango Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Oreo Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Butter Scotch Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Kitkat Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Chocolate Almond Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Brownie Blast Shake</h4>
+                    <p>₹85</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <h3>🌯 VEG KATHI ROLLS</h3>
+
+                <div class="menu-card veg">
+                    <h4>Veg Kathi Roll</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Kathi Roll</h4>
+                    <p>₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Makhan Roll</h4>
+                    <p>₹139</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Schezwan Roll</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Shawarma Roll</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Noodle Roll</h4>
+                    <p>₹89</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Soya Chap Roll</h4>
+                    <p>₹89</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Creamy Soya Roll</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <h3>🍗 NON VEG KATHI ROLLS</h3>
+
+                <div class="menu-card nonveg">
+                    <h4>Egg Roll</h4>
+                    <p>₹89</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Tikka Roll</h4>
+                    <p>₹149</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Achari Roll</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Egg Roll</h4>
+                    <p>₹169</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Shawarma Roll</h4>
+                    <p>₹159</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Kebab Roll</h4>
+                    <p>₹129</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Mutton Kebab Roll</h4>
+                    <p>₹189</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Noodle Egg Roll</h4>
+                    <p>₹109</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <h3>🍽 CLASSIC INDIAN COMBOS</h3>
+
+                <div class="menu-card veg">
+                    <h4>Aloo Pyaz Parantha with Curd & Pickle</h4>
+                    <p>₹90</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Paneer Parantha with Curd & Pickle</h4>
+                    <p>₹99</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Egg Parantha with Curd & Pickle</h4>
+                    <p>₹119</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Keema Parantha with Curd & Pickle</h4>
+                    <p>₹139</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Veg Combo with Rice (Rajma / Chole / Kadhi / Soya Chap)</h4>
+                    <p>₹89</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Rice & Egg Curry Combo</h4>
+                    <p>₹149</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Rice & Paneer Combo</h4>
+                    <p>₹149</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Curry (2 Pcs.) with Rice / Parantha / Naan</h4>
+                    <p>₹159</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Mutton Curry (2 Pcs.) with Rice / Parantha / Naan</h4>
+                    <p>₹259</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Biryani with Salan (Serves 2)</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Premium Thai – Veg</h4>
+                    <p>₹199</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Premium Thai – Non Veg</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Hakka Noodles + Chilly Paneer Gravy</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Hakka Noodles + Veg Manchurian Gravy</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Hakka Noodles + Chilly Chicken Gravy</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Hakka Noodles + Chicken Manchurian Gravy</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Fried Rice + Chilly Paneer Gravy</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Fries + Veg Manchurian Gravy</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Fried Rice + Chilly Chicken Gravy</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Fried Rice + Chicken Manchurian Gravy</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Fried Rice – Veg</h4>
+                    <p>₹149</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Fried Rice – Chicken</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Hakka Noodles – Veg</h4>
+                    <p>₹149</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Hakka Noodles – Chicken</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Schezwan Fried Rice + Hot Garlic Paneer</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Schezwan Fried Rice + Chilly Chicken Gravy</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Schezwan Fried Rice + Chicken Manchurian</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chicken Lollipop (4)</h4>
+                    <p>₹299</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card veg">
+                    <h4>Chinese Platter – Veg</h4>
+                    <p>₹249</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+                <div class="menu-card nonveg">
+                    <h4>Chinese Platter – Non Veg</h4>
+                    <p>₹349</p> <button onclick="addToCart(this)">Add to Cart</button>
+
+                </div>
+            </div> <!-- end menu-container -->
+        </section> <!-- end snapEatsMenu -->
+        <!-- =============================================================== -->
+
+        <!-- CART OVERLAY -->
+        <div id="cartOverlay" class="cart-overlay"></div>
+        <!-- SHOPPING CART MODAL -->
+        <div id="cartModal" class="cart-modal">
+            <div class="cart-content">
+                <div class="cart-header">
+                    <h2>🛒 Your Cart</h2>
+                    <button class="close-cart" onclick="toggleCart()">&times;</button>
+                </div>
+                <div class="cart-items" id="cartItems">
+                    <p class="empty-cart">Your cart is empty</p>
+                </div>
+                <div class="cart-footer">
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <span class="total-amount" id="totalAmount">₹0</span>
+                    </div>
+                    <button class="checkout-btn" onclick="proceedToPayment()" id="checkoutBtn" disabled>Place
+                        Order</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAYMENT MODAL -->
+        <div id="paymentModal" class="payment-modal">
+            <div class="payment-card">
+                <div class="payment-header">
+                    <h2>💳 Payment Method</h2>
+                    <button class="close-payment" onclick="closePayment()">&times;</button>
+                </div>
+
+                <div class="payment-methods">
+                    <button class="payment-method-btn upi-btn" onclick="selectPaymentMethod('upi', this)">
+                        <span class="payment-icon">📱</span>
+                        <span>UPI</span>
+                    </button>
+                    <button class="payment-method-btn card-btn" onclick="selectPaymentMethod('card', this)">
+                        <span class="payment-icon">💳</span>
+                        <span>Card</span>
+                    </button>
+                    <button class="payment-method-btn wallet-btn" onclick="selectPaymentMethod('wallet', this)">
+                        <span class="payment-icon">👛</span>
+                        <span>Wallet</span>
+                    </button>
+                </div>
+
+                <div id="upiSection" class="payment-section" style="display:none;">
+                    <h3>UPI Payment</h3>
+                    <input type="text" id="upiId" placeholder="Enter UPI ID (e.g., user@upi)" class="payment-input">
+                    <button class="pay-btn" onclick="processUPIPayment()">Pay Now</button>
+                </div>
+
+                <div id="cardSection" class="payment-section" style="display:none;">
+                    <h3>Card Details</h3>
+                    <input type="text" placeholder="Card Number" class="payment-input" maxlength="16">
+                    <div class="card-row">
+                        <input type="text" placeholder="MM/YY" class="payment-input" maxlength="5">
+                        <input type="text" placeholder="CVV" class="payment-input" maxlength="3">
+                    </div>
+                    <button class="pay-btn" onclick="processCardPayment()">Pay Now</button>
+                </div>
+
+                <div id="walletSection" class="payment-section" style="display:none;">
+                    <h3>Digital Wallet</h3>
+                    <p class="wallet-balance">Available Balance: ₹5000</p>
+                    <button class="pay-btn" onclick="processWalletPayment()">Pay from Wallet</button>
+                </div>
+
+                <div class="order-summary">
+                    <p><strong>Order Total:</strong> <span id="paymentTotal">₹0</span></p>
+                    <p><strong>Delivery:</strong> ₹50</p>
+                    <p class="grand-total"><strong>Grand Total:</strong> <span id="grandTotal">₹0</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ORDER CONFIRMATION MODAL -->
+        <div id="orderConfirmationModal" class="order-confirmation-modal">
+            <div class="order-confirmation-card">
+                <div class="order-success-icon">✅</div>
+                <h1>Order Confirmed!</h1>
+                <p class="order-text">Your order has been placed successfully</p>
+
+                <div class="order-details-section">
+                    <div class="order-id-box">
+                        <p class="label">Order ID</p>
+                        <p class="order-id-value" id="confirmOrderId">SS123ABC45</p>
+                    </div>
+
+                    <div class="delivery-time-box">
+                        <p class="label">Estimated Delivery</p>
+                        <p class="delivery-time" id="deliveryTime">30-45 minutes</p>
+                    </div>
+                </div>
+
+                <div class="order-items-section">
+                    <h3>Order Items</h3>
+                    <div class="confirmation-items" id="confirmationItems">
+                        <!-- Items will be populated by JS -->
+                    </div>
+                </div>
+
+                <div class="order-summary-section">
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span id="confirmSubtotal">₹0</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Delivery Charges</span>
+                        <span>₹50</span>
+                    </div>
+                    <div class="summary-line taxes">
+                        <span>Taxes & Fees</span>
+                        <span id="confirmTaxes">₹0</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>Total Amount Paid</span>
+                        <span id="confirmTotal">₹0</span>
+                    </div>
+                    <div class="payment-method-display">
+                        <span>Payment Method</span>
+                        <span id="confirmPaymentMethod">UPI</span>
+                    </div>
+                </div>
+
+                <div class="order-actions">
+                    <button class="track-order-btn" onclick="trackOrder()">Track Order</button>
+                    <button class="continue-btn" onclick="closeOrderConfirmation()">Continue Shopping</button>
+                </div>
+
+                <div class="order-footer-text">
+                    <p>A confirmation email has been sent to your registered email ID</p>
+                    <p>Thank you for ordering from SnackSphere! 🎉</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- ===================== ORDERS SECTION ===================== -->
+        <section id="ordersSection" class="nav-section" style="display:none;">
+            <div class="nav-section-header">
+                <h2>📋 My Orders</h2>
+            </div>
+            <div id="ordersContent" class="orders-content">
+                <!-- populated by JS -->
+            </div>
+        </section>
+
+        <!-- ===================== UMONEY SECTION ===================== -->
+        <section id="umoneySection" class="nav-section" style="display:none;">
+            <div class="nav-section-header">
+                <h2>👛 uMoney Wallet</h2>
+            </div>
+            <div class="umoney-content">
+                <div class="wallet-card">
+                    <div class="wallet-card-top">
+                        <p class="wallet-label">Available Balance</p>
+                        <h1 class="wallet-amount" id="walletBalance">₹5000</h1>
+                    </div>
+                    <div class="wallet-card-bottom">
+                        <div class="wallet-stat">
+                            <span class="wallet-stat-label">Total Spent</span>
+                            <span class="wallet-stat-value" id="totalSpent">₹0</span>
+                        </div>
+                        <div class="wallet-stat">
+                            <span class="wallet-stat-label">Total Orders</span>
+                            <span class="wallet-stat-value" id="totalOrders">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wallet-actions">
+                    <button class="wallet-action-btn" onclick="alert('Add Money: Coming Soon!')">
+                        <span>➕</span>
+                        <span>Add Money</span>
+                    </button>
+                    <button class="wallet-action-btn" onclick="alert('Transfer: Coming Soon!')">
+                        <span>↗️</span>
+                        <span>Transfer</span>
+                    </button>
+                    <button class="wallet-action-btn" onclick="alert('History: Coming Soon!')">
+                        <span>📊</span>
+                        <span>History</span>
+                    </button>
+                    <button class="wallet-action-btn" onclick="alert('Offers: Coming Soon!')">
+                        <span>🎁</span>
+                        <span>Offers</span>
+                    </button>
+                </div>
+
+                <div class="wallet-offers">
+                    <h3>💰 Cashback Offers</h3>
+                    <div class="offer-card">
+                        <span class="offer-icon">🍕</span>
+                        <div>
+                            <p class="offer-title">10% Cashback on Pizza</p>
+                            <p class="offer-desc">Valid on orders above ₹200</p>
+                        </div>
+                        <span class="offer-tag">NEW</span>
+                    </div>
+                    <div class="offer-card">
+                        <span class="offer-icon">☕</span>
+                        <div>
+                            <p class="offer-title">Free Coffee on ₹150+</p>
+                            <p class="offer-desc">At Maggi Hotspot only</p>
+                        </div>
+                        <span class="offer-tag">HOT</span>
+                    </div>
+                    <div class="offer-card">
+                        <span class="offer-icon">🥟</span>
+                        <div>
+                            <p class="offer-title">Buy 2 Get 1 Free Momos</p>
+                            <p class="offer-desc">House of Chow & Snap Eats</p>
+                        </div>
+                        <span class="offer-tag">DEAL</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== PROFILE SECTION ===================== -->
+        <section id="profileSection" class="nav-section" style="display:none;">
+            <div class="nav-section-header">
+                <h2>👤 My Profile</h2>
+            </div>
+            <div class="profile-content">
+                <div class="profile-avatar-section">
+                    <div class="profile-avatar">
+                        <span id="profileInitial">U</span>
+                    </div>
+                    <h3 id="profileName">Student</h3>
+                    <p id="profileEmail" class="profile-email">user@bennett.edu</p>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="profile-stat-card">
+                        <span class="profile-stat-number" id="profileOrders">0</span>
+                        <span class="profile-stat-label">Orders</span>
+                    </div>
+                    <div class="profile-stat-card">
+                        <span class="profile-stat-number" id="profileSpent">₹0</span>
+                        <span class="profile-stat-label">Spent</span>
+                    </div>
+                    <div class="profile-stat-card">
+                        <span class="profile-stat-number">⭐</span>
+                        <span class="profile-stat-label">Premium</span>
+                    </div>
+                </div>
+
+                <div class="profile-menu">
+                    <div class="profile-menu-item" onclick="alert('Edit Profile: Coming Soon!')">
+                        <span class="profile-menu-icon">✏️</span>
+                        <span class="profile-menu-text">Edit Profile</span>
+                        <span class="profile-menu-arrow">›</span>
+                    </div>
+                    <div class="profile-menu-item" onclick="alert('Address: Coming Soon!')">
+                        <span class="profile-menu-icon">📍</span>
+                        <span class="profile-menu-text">Saved Addresses</span>
+                        <span class="profile-menu-arrow">›</span>
+                    </div>
+                    <div class="profile-menu-item" onclick="alert('Notifications: Coming Soon!')">
+                        <span class="profile-menu-icon">🔔</span>
+                        <span class="profile-menu-text">Notifications</span>
+                        <span class="profile-menu-arrow">›</span>
+                    </div>
+                    <div class="profile-menu-item" onclick="alert('Help: Coming Soon!')">
+                        <span class="profile-menu-icon">❓</span>
+                        <span class="profile-menu-text">Help & Support</span>
+                        <span class="profile-menu-arrow">›</span>
+                    </div>
+                    <div class="profile-menu-item"
+                        onclick="alert('About: SnackSphere v1.0\nBuilt for Bennett University')">
+                        <span class="profile-menu-icon">ℹ️</span>
+                        <span class="profile-menu-text">About SnackSphere</span>
+                        <span class="profile-menu-arrow">›</span>
+                    </div>
+                    <div class="profile-menu-item logout-item" onclick="logout()">
+                        <span class="profile-menu-icon">🚪</span>
+                        <span class="profile-menu-text">Logout</span>
+                        <span class="profile-menu-arrow">›</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div> <!-- End of mainContent -->
+
+    <script src="script (1).js"></script>
+    <script type="text/babel" src="function.jsx"></script>
+</body>
+
+</html>
